@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extrator e Somador Pro</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-hover: #1557b0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #f97316;
+            --accent-bg: #fffbeb;
+            --accent-border: #fed7aa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--bg-card);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.6rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        p.sub-item {
+            margin-bottom: 20px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 16px;
+        }
+
+        .opcoes-container {
+            margin-bottom: 24px;
+            padding: 12px;
+            background-color: #f1f5f9;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .checkbox-label input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-processar {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-pdf {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        #area-resultados {
+            margin-top: 32px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 24px;
+        }
+
+        .topo-controles {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8fafc;
+            padding: 20px 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .info-bloco h3 {
+            margin: 0 0 4px 0;
+            color: var(--text-main);
+            font-size: 1.2rem;
+        }
+
+        .info-bloco p {
+            margin: 4px 0 0 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .acoes-bloco {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .soma-destaque {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+            background-color: var(--success-bg);
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--success-border);
+            white-space: nowrap;
+        }
+
+        .soma-destaque-30 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            background-color: var(--accent-bg);
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--accent-border);
+            white-space: nowrap;
+        }
+
+        .soma-legenda {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .somas-bloco {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tabela-container {
+            max-height: 450px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .loading-text {
+            display: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        /* Estilos da navegação por abas e novas funcionalidades */
+        .abas-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 24px;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .aba-btn {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            padding: 10px 18px;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .aba-btn:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .aba-btn.ativa {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .painel-aba {
+            display: none;
+        }
+
+        .painel-aba.ativa {
+            display: block;
+        }
+
+        .form-contato-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr auto;
+            gap: 12px;
+            background-color: #f8fafc;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .input-padrao {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            color: var(--text-main);
+        }
+
+        .barra-ferramentas-contatos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-adicionar {
+            background-color: var(--success);
+            color: #ffffff;
+            padding: 10px 18px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .btn-adicionar:hover {
+            filter: brightness(0.95);
+        }
+
+        .btn-secundario {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-secundario:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-copiar {
+            background-color: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-copiar:hover {
+            background-color: #dbeafe;
+        }
+
+        .btn-remover {
+            background-color: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-remover:hover {
+            background-color: #fee2e2;
+        }
+
+        .acoes-linha {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .badge-transportadora {
+            display: inline-block;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        /* Estilos da Aba 3: Autos */
+        .seletor-auto-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tipo-auto {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            font-size: 14px;
+        }
+
+        .btn-tipo-auto.selecionado {
+            background-color: #eff6ff;
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .campos-variaveis-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            background-color: #f8fafc;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .campo-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo-grupo label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .barra-acoes-auto {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .textarea-auto-saida {
+            width: 100%;
+            min-height: 290px;
+            padding: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            line-height: 1.65;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 820px) {
+            .campos-variaveis-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 720px) {
+            .form-contato-grid {
+                grid-template-columns: 1fr;
+            }
+            .campos-variaveis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="abas-nav" aria-label="Navegação principal">
+            <button type="button" class="aba-btn ativa" id="tab-btn-extrator" onclick="alternarAba('extrator')">
+                📊 Extrator e Somador
+            </button>
+            <button type="button" class="aba-btn" id="tab-btn-contatos" onclick="alternarAba('contatos')">
+                ✉️ E-mails Transportadoras
+            </button>
+            <button type="button" class="aba-btn" id="tab-btn-autos" onclick="alternarAba('autos')">
+                📝 Textos Padrão (Autos)
+            </button>
+        </nav>
+
+        <!-- ABA 1: CÓDIGO ORIGINAL PRESERVADO -->
+        <div id="aba-extrator" class="painel-aba ativa">
+            <h2>Processador de Dados</h2>
+            <p class="sub-item">
+                Cole os registros abaixo. A deduplicação será feita pelo Nº CTE. 
+            </p>
+
+            <textarea id="dadosEntrada" placeholder="Cole os dados aqui..."></textarea>
+
+            <div class="opcoes-container">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="checkAgregar30" checked>
+                    Agregar 30% ao total consolidado
+                </label>
+            </div>
+
+            <div>
+                <button class="btn-processar" onclick="processarDados()">📊 Processar</button>
+                <div id="loadingText" class="loading-text">Processando registros, por favor aguarde...</div>
+            </div>
+
+            <div id="area-resultados" style="display: none;">
+                <div class="topo-controles">
+                    <div class="info-bloco">
+                        <h3>Base Consolidada</h3>
+                        <p id="info-contagem"></p>
+                        <p id="info-bases" class="soma-legenda"></p>
+                    </div>
+
+                    <div class="acoes-bloco">
+                        <div class="somas-bloco">
+                            <div class="soma-destaque" id="somaTotal">Total: R$ 0,00</div>
+                            <div class="soma-destaque-30" id="somaTotal30">Total com +30%: R$ 0,00</div>
+                        </div>
+                        <button class="btn-pdf" onclick="baixarPDF()">📄 Baixar PDF</button>
+                    </div>
+                </div>
+
+                <h4 style="margin: 0 0 12px 0; color: var(--text-muted); font-size: 0.95rem;">Itens únicos processados:</h4>
+                <div class="tabela-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th style="width: 220px; text-align: right;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-corpo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 2: RELAÇÃO DE E-MAILS DAS TRANSPORTADORAS -->
+        <div id="aba-contatos" class="painel-aba">
+            <h2>Relação de E-mails das Transportadoras</h2>
+            <p class="sub-item">
+                Consulte, copie, adicione ou remova contatos. As alterações ficam salvas automaticamente neste navegador.
+            </p>
+
+            <div class="form-contato-grid">
+                <input
+                    type="text"
+                    id="novoNomeTransportadora"
+                    class="input-padrao"
+                    placeholder="Nome da transportadora (ex: JADLOG)"
+                >
+                <input
+                    type="email"
+                    id="novoEmailTransportadora"
+                    class="input-padrao"
+                    placeholder="E-mail (ex: contato@transportadora.com.br)"
+                >
+                <button type="button" class="btn-adicionar" onclick="adicionarContato()">
+                    ➕ Adicionar
+                </button>
+            </div>
+
+            <div class="barra-ferramentas-contatos">
+                <input
+                    type="text"
+                    id="filtroContatos"
+                    class="input-padrao"
+                    style="max-width: 380px;"
+                    placeholder="🔍 Buscar por transportadora ou e-mail..."
+                    oninput="renderizarContatos()"
+                >
+
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span id="contadorContatos" class="soma-legenda" style="margin-top: 0;"></span>
+                    <button type="button" class="btn-secundario" onclick="restaurarContatosPadrao()">
+                        ↺ Restaurar lista padrão
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transportadora</th>
+                            <th>E-mail</th>
+                            <th style="width: 190px; text-align: right;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-contatos-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ABA 3: TEXTOS PADRÃO PARA AUTOS -->
+        <div id="aba-autos" class="painel-aba">
+            <h2>Textos Padrão para Autos</h2>
+            <p class="sub-item">
+                Selecione o tipo de auto e preencha os campos variáveis para gerar o texto base automaticamente.
+            </p>
+
+            <div class="seletor-auto-box" role="tablist" aria-label="Tipo de Auto">
+                <button
+                    type="button"
+                    id="btn-auto-embaraco"
+                    class="btn-tipo-auto selecionado"
+                    onclick="selecionarTipoAuto('embaraco')"
+                >
+                    🚧 Auto de Embaraço
+                </button>
+                <button
+                    type="button"
+                    id="btn-auto-falta"
+                    class="btn-tipo-auto"
+                    onclick="selecionarTipoAuto('falta')"
+                >
+                    📄 Auto de Falta de Documentação Fiscal
+                </button>
+            </div>
+
+            <div class="campos-variaveis-grid">
+                <div class="campo-grupo">
+                    <label for="campoDataAuto">Data</label>
+                    <input
+                        type="text"
+                        id="campoDataAuto"
+                        class="input-padrao"
+                        placeholder="Ex: 20/09/2026"
+                        value="20/09/2026"
+                        oninput="atualizarTextoAuto()"
+                    >
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="campoMdfAuto">Nº do MDF / DAMDFE</label>
+                    <input
+                        type="text"
+                        id="campoMdfAuto"
+                        class="input-padrao"
+                        placeholder="Ex: 154569"
+                        value="154569"
+                        oninput="atualizarTextoAuto()"
+                    >
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="campoAcaoFiscalAuto">Ação Fiscal</label>
+                    <input
+                        type="text"
+                        id="campoAcaoFiscalAuto"
+                        class="input-padrao"
+                        placeholder="Ex: 202674750757"
+                        value="202674750757"
+                        oninput="atualizarTextoAuto()"
+                    >
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="campoQtdCteAuto">Nº de CTEs sem nota</label>
+                    <input
+                        type="text"
+                        id="campoQtdCteAuto"
+                        class="input-padrao"
+                        placeholder="Ex: 564"
+                        value="564"
+                        oninput="atualizarTextoAuto()"
+                    >
+                </div>
+            </div>
+
+            <div class="barra-acoes-auto">
+                <span id="tituloModeloAtivo" style="font-weight: 600; color: var(--text-main); font-size: 14px;">
+                    Modelo selecionado: Auto de Embaraço
+                </span>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn-secundario" onclick="preencherExemploAuto()">
+                        ↺ Valores de exemplo
+                    </button>
+                    <button type="button" class="btn-processar" onclick="copiarTextoAuto(this)">
+                        📋 Copiar texto gerado
+                    </button>
+                </div>
+            </div>
+
+            <textarea
+                id="textoAutoGerado"
+                class="textarea-auto-saida"
+                aria-label="Texto padrão gerado para o auto"
+            ></textarea>
+        </div>
+    </div>
+
+    <script>
+        let pdfDataMatrix = [];
+        let globalSumString = "R$ 0,00";
+        let globalSum30String = "R$ 0,00";
+        let incluir30 = true; // Variável global para controlar os 30% no PDF
+
+        function normalizarLinha(linha) {
+            return linha
+                .replace(/\u00a0/g, ' ')
+                .replace(/\r/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function extrairNumeroCTE(texto) {
+            const match = texto.match(/Nº\s*CTE:\s*(\d+)/i);
+            return match ? match[1] : null;
+        }
+
+        function extrairValorCarga(texto) {
+            const match = texto.match(/Valor da Carga:\s*R\$\s*([0-9.]+,[0-9]{2})/i);
+            if (!match) return null;
+            const numero = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
+            return Number.isNaN(numero) ? null : numero;
+        }
+
+        function processarDados() {
+            const loading = document.getElementById('loadingText');
+            const areaResultados = document.getElementById('area-resultados');
+            const textoColado = document.getElementById('dadosEntrada').value;
+            
+            // Captura o estado do checkbox
+            incluir30 = document.getElementById('checkAgregar30').checked;
+
+            if (!textoColado.trim()) {
+                alert("Por favor, cole os dados na caixa de entrada.");
+                return;
+            }
+
+            loading.style.display = 'block';
+            areaResultados.style.display = 'none';
+
+            setTimeout(() => {
+                try {
+                    const linhas = textoColado.split(/\r?\n/).map(normalizarLinha).filter(Boolean);
+
+                    const vistos = new Set();
+                    const registros = [];
+
+                    for (const linha of linhas) {
+                        const cte = extrairNumeroCTE(linha);
+                        if (!cte) continue;
+
+                        if (!vistos.has(cte)) {
+                            vistos.add(cte);
+                            registros.push({
+                                cte,
+                                texto: linha,
+                                valor: extrairValorCarga(linha)
+                            });
+                        }
+                    }
+
+                    let soma = 0;
+                    let html = "";
+                    pdfDataMatrix = [];
+
+                    for (const reg of registros) {
+                        let valorHtml = "<span style='color:#94a3b8;font-style:italic;'>Não encontrado</span>";
+                        let valorPdf = "R$ 0,00";
+
+                        if (reg.valor !== null) {
+                            soma += reg.valor;
+                            valorPdf = reg.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                            valorHtml = `<strong style="color:#16a34a;">${valorPdf}</strong>`;
+                        }
+
+                        html += `<tr><td>${escapeHtml(reg.texto)}</td><td style="text-align:right;">${valorHtml}</td></tr>`;
+                        pdfDataMatrix.push([reg.texto, valorPdf]);
+                    }
+
+                    // Base principal
+                    globalSumString = soma.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                    document.getElementById('somaTotal').innerText = `Total: ${globalSumString}`;
+
+                    const divSoma30 = document.getElementById('somaTotal30');
+                    const infoBases = document.getElementById('info-bases');
+
+                    // Lógica para exibir ou ocultar os 30%
+                    if (incluir30) {
+                        const somaCom30 = soma * 1.3;
+                        globalSum30String = somaCom30.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                        divSoma30.innerText = `Total com +30%: ${globalSum30String}`;
+                        divSoma30.style.display = 'block';
+                        infoBases.innerText = `A base consolidada corresponde à soma dos valores de carga únicos por Nº CTE. A base com +30% aplica um acréscimo de 30% sobre o total consolidado. Referente ao informe fiscal 06542/2026 da CECON`;
+                    } else {
+                        divSoma30.style.display = 'none';
+                        infoBases.innerText = `A base consolidada corresponde à soma dos valores de carga únicos por Nº CTE.`;
+                    }
+
+                    document.getElementById('info-contagem').innerText =
+                        `Registros lidos: ${linhas.length} | Itens únicos por Nº CTE: ${registros.length}`;
+
+                    document.getElementById('tabela-corpo').innerHTML =
+                        html || '<tr><td colspan="2">Nenhum registro válido encontrado.</td></tr>';
+
+                    areaResultados.style.display = 'block';
+                } catch (error) {
+                    console.error(error);
+                    alert("Erro ao processar os dados: " + error.message);
+                } finally {
+                    loading.style.display = 'none';
+                }
+            }, 10);
+        }
+
+        function baixarPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert("A biblioteca jsPDF não foi carregada corretamente.");
+                return;
+            }
+
+            if (pdfDataMatrix.length === 0) {
+                alert("Nenhum dado processado para exportação.");
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(18);
+                doc.setTextColor(26, 115, 232);
+                doc.text("Relatório Consolidador de Base de Cálculo", 14, 20);
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, 14, 27);
+                doc.text(document.getElementById('info-contagem').innerText, 14, 32);
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(14);
+                doc.setTextColor(22, 163, 74);
+                doc.text(`Soma Consolidada: ${globalSumString}`, 14, 42);
+
+                let startYPos = 49; // Posição inicial da tabela se não tiver os 30%
+
+                // Adiciona o texto dos 30% no PDF apenas se o checkbox estiver marcado
+                if (incluir30) {
+                    doc.setTextColor(249, 115, 22);
+                    doc.text(`Base com +30%: ${globalSum30String}`, 14, 49);
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(9);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(
+                        "A base com +30% corresponde à soma consolidada acrescida de trinta por cento.",
+                        14,
+                        55
+                    );
+                    startYPos = 62; // Ajusta a posição da tabela para baixo
+                }
+
+                doc.autoTable({
+                    startY: startYPos,
+                    head: [['Item', 'Valor (R$)']],
+                    body: pdfDataMatrix,
+                    theme: 'striped',
+                    headStyles: { fillColor: [26, 115, 232], fontStyle: 'bold', fontSize: 10 },
+                    styles: { font: 'helvetica', fontSize: 9, cellPadding: 3 },
+                    columnStyles: {
+                        0: { cellWidth: 'auto' },
+                        1: { cellWidth: 45, halign: 'right' }
+                    },
+                    margin: { top: 15, bottom: 15, left: 14, right: 14 },
+                    didDrawPage: function (data) {
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(8);
+                        doc.setTextColor(150);
+                        doc.text(
+                            "Página " + doc.internal.getNumberOfPages(),
+                            data.settings.margin.left,
+                            doc.internal.pageSize.height - 10
+                        );
+                    }
+                });
+
+                doc.save('relatorio_base_calculo.pdf');
+            } catch (error) {
+                console.error(error);
+                alert("Erro ao gerar PDF: " + error.message);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* =========================================================
+           LÓGICA DA NAVEGAÇÃO POR ABAS E GESTÃO DE CONTATOS
+           ========================================================= */
+        const STORAGE_KEY_CONTATOS = "transportadoras_emails_v1";
+
+        const CONTATOS_PADRAO = [
+            { id: "c-1", transportadora: "BRAZIL TRANSPORTES", email: "fiscal@braziltransports.com.br" },
+            { id: "c-2", transportadora: "JADLOG", email: "pedro.pereira@jadlog.com.br" },
+            { id: "c-3", transportadora: "JADLOG", email: "fabiana.paula@jadlog.com.br" },
+            { id: "c-4", transportadora: "JADLOG", email: "francisco.nascimento@jadlog.com.br" },
+            { id: "c-5", transportadora: "JET EXPRESS", email: "fernanda.rlopes@jtexpress.com.br" },
+            { id: "c-6", transportadora: "JET EXPRESS", email: "ingrid.g.silva@jtexpress.com.br" },
+            { id: "c-7", transportadora: "JET EXPRESS", email: "quetli.souza@jtexpress.com.br" },
+            { id: "c-8", transportadora: "JET EXPRESS", email: "francisco.fonseca@jtexpress.com.br" },
+            { id: "c-9", transportadora: "JET EXPRESS", email: "isabella.ferreira@jtexpress.com.br" },
+            { id: "c-10", transportadora: "JET EXPRESS", email: "gabrielaa.santos@jtexpress.com.br" },
+            { id: "c-11", transportadora: "LOGGI - L4B", email: "barreiras@loggi.com" },
+            { id: "c-12", transportadora: "LOGGI - L4B", email: "rafael.araujo@loggi.com" },
+            { id: "c-13", transportadora: "MULTICOM", email: "losungfiscal@gmail.com" },
+            { id: "c-14", transportadora: "OPR", email: "suporte.difal@oprlogistica.com.br" },
+            { id: "c-15", transportadora: "RODOPENHA – RP", email: "mercadolivre@gruporodopenha.com.br" },
+            { id: "c-16", transportadora: "RODOPENHA – RP", email: "rodopenhasac.meli@gmail.com" },
+            { id: "c-17", transportadora: "TEXCOURIER", email: "fiscal@totalexpress.com.br" },
+            { id: "c-18", transportadora: "TOTAL EXPRESS", email: "fiscal@totalexpress.com.br" },
+            { id: "c-19", transportadora: "UNIDOCKS ASSESSORIA/DHL", email: "anderson.paulo@dhl.com" }
+        ];
+
+        let listaContatos = carregarContatos();
+
+        function alternarAba(nomeAba) {
+            const paineis = document.querySelectorAll('.painel-aba');
+            const botoes = document.querySelectorAll('.aba-btn');
+
+            paineis.forEach(painel => painel.classList.remove('ativa'));
+            botoes.forEach(btn => btn.classList.remove('ativa'));
+
+            document.getElementById(`aba-${nomeAba}`).classList.add('ativa');
+            document.getElementById(`tab-btn-${nomeAba}`).classList.add('ativa');
+        }
+
+        function carregarContatos() {
+            try {
+                const salvo = localStorage.getItem(STORAGE_KEY_CONTATOS);
+                if (salvo) {
+                    const parsed = JSON.parse(salvo);
+                    if (Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("Não foi possível ler os contatos do localStorage:", e);
+            }
+            return CONTATOS_PADRAO.map(item => ({ ...item }));
+        }
+
+        function salvarContatos() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CONTATOS, JSON.stringify(listaContatos));
+            } catch (e) {
+                console.warn("Não foi possível salvar os contatos no localStorage:", e);
+            }
+        }
+
+        function adicionarContato() {
+            const inputNome = document.getElementById('novoNomeTransportadora');
+            const inputEmail = document.getElementById('novoEmailTransportadora');
+
+            const transportadora = normalizarLinha(inputNome.value).toUpperCase();
+            const email = normalizarLinha(inputEmail.value).toLowerCase();
+
+            if (!transportadora) {
+                alert("Por favor, informe o nome da transportadora.");
+                inputNome.focus();
+                return;
+            }
+
+            if (!email || !email.includes("@")) {
+                alert("Por favor, informe um e-mail válido.");
+                inputEmail.focus();
+                return;
+            }
+
+            const novoItem = {
+                id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                transportadora,
+                email
+            };
+
+            listaContatos.push(novoItem);
+            salvarContatos();
+            renderizarContatos();
+
+            inputNome.value = "";
+            inputEmail.value = "";
+            inputNome.focus();
+        }
+
+        function removerContato(id) {
+            const contato = listaContatos.find(item => item.id === id);
+            if (!contato) return;
+
+            const confirmar = confirm(`Deseja remover o e-mail "${contato.email}" de ${contato.transportadora}?`);
+            if (!confirmar) return;
+
+            listaContatos = listaContatos.filter(item => item.id !== id);
+            salvarContatos();
+            renderizarContatos();
+        }
+
+        function restaurarContatosPadrao() {
+            const confirmar = confirm("Deseja restaurar a lista original de transportadoras? Alterações manuais serão substituídas.");
+            if (!confirmar) return;
+
+            listaContatos = CONTATOS_PADRAO.map(item => ({ ...item }));
+            salvarContatos();
+            renderizarContatos();
+        }
+
+        function copiarEmail(email, botaoEl) {
+            const feedback = () => {
+                const textoOriginal = botaoEl.innerText;
+                botaoEl.innerText = "✓ Copiado";
+                setTimeout(() => {
+                    botaoEl.innerText = textoOriginal;
+                }, 1400);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(feedback).catch(() => {
+                    copiarFallback(email);
+                    feedback();
+                });
+            } else {
+                copiarFallback(email);
+                feedback();
+            }
+        }
+
+        function copiarFallback(texto) {
+            const temp = document.createElement("textarea");
+            temp.value = texto;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+        }
+
+        function renderizarContatos() {
+            const corpo = document.getElementById('tabela-contatos-corpo');
+            const contador = document.getElementById('contadorContatos');
+            const termo = normalizarLinha(document.getElementById('filtroContatos').value).toLowerCase();
+
+            const filtrados = listaContatos.filter(item =>
+                item.transportadora.toLowerCase().includes(termo) ||
+                item.email.toLowerCase().includes(termo)
+            );
+
+            contador.innerText = `Exibindo ${filtrados.length} de ${listaContatos.length} contato(s)`;
+
+            if (filtrados.length === 0) {
+                corpo.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;">Nenhum contato encontrado.</td></tr>';
+                return;
+            }
+
+            corpo.innerHTML = filtrados.map(item => `
+                <tr>
+                    <td><span class="badge-transportadora">${escapeHtml(item.transportadora)}</span></td>
+                    <td><a href="mailto:${escapeHtml(item.email)}" style="color:#1a73e8;text-decoration:none;font-weight:500;">${escapeHtml(item.email)}</a></td>
+                    <td>
+                        <div class="acoes-linha">
+                            <button type="button" class="btn-copiar" onclick="copiarEmail('${escapeHtml(item.email)}', this)">📋 Copiar</button>
+                            <button type="button" class="btn-remover" onclick="removerContato('${escapeHtml(item.id)}')">🗑️ Remover</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /* =========================================================
+           LÓGICA DA ABA 3: TEXTOS PADRÃO PARA AUTOS
+           ========================================================= */
+        let tipoAutoAtual = "embaraco";
+
+        function selecionarTipoAuto(tipo) {
+            tipoAutoAtual = tipo;
+
+            const btnEmbaraco = document.getElementById('btn-auto-embaraco');
+            const btnFalta = document.getElementById('btn-auto-falta');
+            const tituloModelo = document.getElementById('tituloModeloAtivo');
+
+            if (tipo === "embaraco") {
+                btnEmbaraco.classList.add('selecionado');
+                btnFalta.classList.remove('selecionado');
+                tituloModelo.innerText = "Modelo selecionado: Auto de Embaraço";
+            } else {
+                btnFalta.classList.add('selecionado');
+                btnEmbaraco.classList.remove('selecionado');
+                tituloModelo.innerText = "Modelo selecionado: Auto de Falta de Documentação Fiscal";
+            }
+
+            atualizarTextoAuto();
+        }
+
+        function atualizarTextoAuto() {
+            const data = normalizarLinha(document.getElementById('campoDataAuto').value) || "[DATA]";
+            const mdf = normalizarLinha(document.getElementById('campoMdfAuto').value) || "[Nº MDF]";
+            const acaoFiscal = normalizarLinha(document.getElementById('campoAcaoFiscalAuto').value) || "[AÇÃO FISCAL]";
+            const qtdCte = normalizarLinha(document.getElementById('campoQtdCteAuto').value) || "[Nº CTES]";
+
+            let textoFinal = "";
+
+            if (tipoAutoAtual === "embaraco") {
+                textoFinal =
+`No dia ${data} foi apresentado no Posto Fiscal de Penaforte o Documento Auxiliar do Manifesto de Documentos Fiscais Eletrônicos (DAMDFE) ${mdf}, na ação fiscal ${acaoFiscal}. Ao ser processado pelo Sitram (sistema corporativo da Secretaria da Fazenda do Estado o Ceará), referido documento fiscal apresentou diversas inconsistências, conforme documento anexo ao presente auto de infração (Conhecimentos de Transporte sem notas fiscais). O sistema SITRAM verificou ${qtdCte} CTES sem nota fiscal transportando mercadorias comercializadas. Foram verificados alguns volumes nos quais foram encontradas diversas mercadorias, nas quais estavam afixadas Declarações de Conteúdo Eletrônicas. Foi constatado a presença de elevado volume de cargas transportadas, cujas operações são acobertadas apenas por Declarações de Conteúdo. Verifica-se o uso desse documento por pessoas físicas, que atuam com características de contribuintes habituais em plataformas digitais. Nesse sentido, os fatos elencados são passíveis de autuação em razão da configuração de embaraço à fiscalização, conforme os arts. 138 e 139 da Lei n.o 18.665/2023 e nos termos do art. 177, X, "c" da Lei n.o 18.665, de 2023 conforme explicitado a seguir. No que tange ao embaraço à fiscalização, verifica-se, no caso em análise, que a transportadora vem adotando procedimento operacional incompatível com os deveres instrumentais previstos na legislação tributária, ao aceitar o transporte de mercadorias desacompanhadas de documentação fiscal idônea, bem como ao manter organização logística precária, dificultando a identificação da origem, natureza e destinatário das cargas. Tal conduta configura, de forma inequívoca, embaraço à ação fiscal, na medida em que inviabiliza ou dificulta o regular exercício do poder de polícia administrativa tributária, comprometendo a rastreabilidade das operações e a verificação da ocorrência do fato gerador do ICMS. Motivo da lavratura do presente Auto de Infração.`;
+            } else {
+                textoFinal =
+`No dia ${data} foi apresentado no Posto Fiscal de Penaforte o Documento Auxiliar do Manifesto de Documentos Fiscais Eletrônicos (DAMDFE) no. ${mdf}, na Ação Fiscal ${acaoFiscal}. Ao ser processado pelo Sitram (sistema corporativo da Secretaria da Fazenda do Estado o Ceará), referido documento fiscal apresentou diversas inconsistência, conforme documento anexo ao presente auto de infração, contendo ${qtdCte} CTEs sem nota fiscal. Informando apenas se tratar de Declaração de Conteúdo. 
+Constatou-se o uso desse documento por pessoas físicas, que atuam com características de contribuintes habituais em plataformas digitais. Para a efetivação de venda nesses sites, o usuário deve obrigatoriamente realizar um cadastro na condição de vendedor e adotar uma denominação comercial, ou seja, o nome de uma loja. 
+De acordo com o art. 27 da Lei n.o 18.665/2023, contribuinte é qualquer pessoa, física ou jurídica, que realize, com habitualidade ou em volume que caracterize intuito comercial, operações de circulação de mercadorias. O Ajuste (SINIEF) 05/2021 diz que a Declaração de Conteúdo é um documento excepcional, destinado exclusivamente a NÃO contribuintes e, portanto, em operações que não configuram habitualidade comercial. 
+Nesse contexto, a utilização da Declaração de Conteúdo por Pessoas Físicas ou Jurídicas que comercializam produtos em plataformas de marketplace é juridicamente inviável, uma vez que a habitualidade é inerente à sua atividade econômica, tornando-as, por definição, contribuintes do imposto. 
+Base de cálculo definida pela tabela em anexo. 
+Diante do exposto, lavramos o presente auto de infração por falta de documento fiscal.`;
+            }
+
+            document.getElementById('textoAutoGerado').value = textoFinal;
+        }
+
+        function preencherExemploAuto() {
+            document.getElementById('campoDataAuto').value = "20/09/2026";
+            document.getElementById('campoMdfAuto').value = "154569";
+            document.getElementById('campoAcaoFiscalAuto').value = "202674750757";
+            document.getElementById('campoQtdCteAuto').value = "564";
+            atualizarTextoAuto();
+        }
+
+        function copiarTextoAuto(botaoEl) {
+            const textarea = document.getElementById('textoAutoGerado');
+            const texto = textarea.value;
+            if (!texto) return;
+
+            const feedback = () => {
+                const textoOriginal = botaoEl.innerText;
+                botaoEl.innerText = "✓ Texto copiado!";
+                setTimeout(() => {
+                    botaoEl.innerText = textoOriginal;
+                }, 1500);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(feedback).catch(() => {
+                    copiarFallback(texto);
+                    feedback();
+                });
+            } else {
+                copiarFallback(texto);
+                feedback();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderizarContatos();
+            atualizarTextoAuto();
+
+            const inputEmail = document.getElementById('novoEmailTransportadora');
+            const inputNome = document.getElementById('novoNomeTransportadora');
+            [inputNome, inputEmail].forEach(el => {
+                el.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        adicionarContato();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
